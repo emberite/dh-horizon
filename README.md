@@ -7,7 +7,7 @@ A Foundry VTT module for running the **Journey to Horizon** campaign frame of [D
 ## Requirements
 
 - [**Foundry VTT**](https://foundryvtt.com/) v14
-- [**Daggerheart**](https://foundryborne.online/) system 2.12 or later
+- [**Daggerheart**](https://foundryborne.online/) system 2.13.1 or later (Hope system 2.12 or later Fear needs it)
 - [**Daggerheart: Hope & Fear**](https://www.foundryvtt.store/products/daggerheart-hope-and-fear) module (`daggerheart-hope-and-fear`): the Journey to Horizon rules this module links to and the art of its app. Horizon doesn't include that content itself.
 - Optional: [**Dice So Nice**](https://foundryvtt.com/packages/dice-so-nice) for 3D Encounter Dice, ocean weather and Endurance rolls
 

@@ -26,7 +26,7 @@
         "id": "daggerheart",
         "type": "system",
         "compatibility": {
-          "minimum": "2.12.0"
+          "minimum": "2.13.1"
         }
       }
     ],
@@ -34,6 +34,9 @@
       {
         "id": "daggerheart-hope-and-fear",
         "type": "module",
+        "compatibility": {
+          "minimum": "0.1.0"
+        },
         "reason": "Provides the Journey to Horizon rules this module links to and the art of its app."
       }
     ],
