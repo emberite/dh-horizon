@@ -74,6 +74,30 @@ test('a new map has Marrogate, Horizon, sanctuaries and nine Soul Echoes', () =>
     }
 });
 
+test('a random continent connects Marrogate to Horizon at its far tip', () => {
+    for (const seed of [1, 2, 3, 4, 99, 12345]) {
+        const m = createMap({ seed, shape: 'random' });
+        assert.equal(m.shape, 'random');
+        assert.ok(m.land[m.start] && m.land[m.horizon]);
+        assert.ok(distance(parse(m.start), parse(m.horizon)) >= 10, 'Horizon is far from Marrogate');
+        // Horizon is reachable over land
+        const seen = new Set([m.start]);
+        const queue = [m.start];
+        while (queue.length) {
+            const { c, r } = parse(queue.pop());
+            for (const n of neighbors(c, r, m.cols, m.rows)) {
+                const k = key(n.c, n.r);
+                if (m.land[k] && !seen.has(k)) seen.add(k), queue.push(k);
+            }
+        }
+        assert.ok(seen.has(m.horizon));
+        assert.equal(Object.values(m.sanctuaries).filter(s => s.echo).length, 9);
+        assert.deepEqual(createMap({ seed, shape: 'random' }).land, m.land);
+    }
+    // the shape changes with the seed
+    assert.notDeepEqual(createMap({ seed: 1, shape: 'random' }).land, createMap({ seed: 2, shape: 'random' }).land);
+});
+
 test('regions are contiguous land and cover the area asked for', () => {
     const m = createMap({ seed: 5 });
     ensureRegions(m, around(m, m.start, 4));

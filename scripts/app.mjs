@@ -50,7 +50,7 @@ export class HorizonApp extends HandlebarsApplicationMixin(ApplicationV2) {
     static PARTS = { main: { template: `modules/${MODULE_ID}/templates/horizon.hbs`, scrollable: ['.hz-scroll'] } };
 
     tab = null;
-    draft = { cols: 36, rows: 24, sanctuaries: 40, seed: newSeed(), name: '' };
+    draft = { cols: 36, rows: 24, sanctuaries: 40, seed: newSeed(), shape: 'classic', name: '' };
 
     get scene() {
         return horizonScene();
@@ -339,6 +339,7 @@ export class HorizonApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 rows: Math.max(10, Math.min(60, d.rows)),
                 sanctuaries: Math.max(10, Math.min(120, d.sanctuaries)),
                 seed: Number(d.seed) || newSeed(),
+                shape: d.shape === 'random' ? 'random' : 'classic',
                 names: { start: L('Map.Marrogate'), horizon: L('Map.Horizon') }
             });
             revealAround(state, state.start);

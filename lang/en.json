@@ -26,7 +26,7 @@
         "Map": {
             "First": "Create the map of New Valloren",
             "New": "Create a new map",
-            "Intro": "Builds a Horizon scene with a hex grid: the coast of Old Valloren, Marrogate in the far southwest, the Cliffs of Horizon at the northeastern tip, sanctuaries in between and nine Soul Echoes spread from west to east. The wilderness is rolled on the dice tables as the party travels: they see the uncharted map and the sanctuaries, and you see the key map.",
+            "Intro": "Builds a Horizon scene with a hex grid: the coast of Old Valloren, Marrogate in the far southwest, the Cliffs of Horizon at the northeastern tip, sanctuaries in between and nine Soul Echoes spread from west to east. With a random shape, the continent can lie in any direction, with Marrogate at one end and Horizon at the far tip. The wilderness is rolled on the dice tables as the party travels: they see the uncharted map and the sanctuaries, and you see the key map.",
             "NewConfirm": "Create a new map? The current Horizon scene stays as it is, but the app and the party move to the new one.",
             "Building": "Painting New Valloren…",
             "Built": "{name} is ready. Move the party token to travel.",
@@ -38,6 +38,9 @@
             "Rows": "Rows",
             "SanctuaryCount": "Sanctuaries",
             "Seed": "Seed",
+            "Shape": "Continent",
+            "ShapeClassic": "Old Valloren (southwest to northeast)",
+            "ShapeRandom": "Random shape",
             "RandomSeed": "New seed",
             "Create": "Create map",
             "Size": "hexes",

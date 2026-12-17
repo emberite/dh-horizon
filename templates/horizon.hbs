@@ -43,6 +43,10 @@
                 <p>{{localize "DHHZ.Map.Intro"}}</p>
                 <div class="hz-form">
                     <label>{{localize "DHHZ.Map.Name"}}<input type="text" data-draft="name" value="{{draft.name}}" placeholder="{{localize 'DHHZ.Map.SceneName'}}"></label>
+                    <label>{{localize "DHHZ.Map.Shape"}}<select data-draft="shape">
+                        <option value="classic" {{#if (eq draft.shape "classic")}}selected{{/if}}>{{localize "DHHZ.Map.ShapeClassic"}}</option>
+                        <option value="random" {{#if (eq draft.shape "random")}}selected{{/if}}>{{localize "DHHZ.Map.ShapeRandom"}}</option>
+                    </select></label>
                     <label>{{localize "DHHZ.Map.Cols"}}<input type="number" data-draft="cols" min="12" max="80" value="{{draft.cols}}"></label>
                     <label>{{localize "DHHZ.Map.Rows"}}<input type="number" data-draft="rows" min="10" max="60" value="{{draft.rows}}"></label>
                     <label>{{localize "DHHZ.Map.SanctuaryCount"}}<input type="number" data-draft="sanctuaries" min="10" max="120" value="{{draft.sanctuaries}}"></label>

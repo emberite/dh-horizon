@@ -40,9 +40,9 @@ https://github.com/emberite/dh-horizon/releases/latest/download/module.json
 
 Open it from the **Journey to Horizon** section of the Daggerheart sidebar menu, the map button in the token controls of a Horizon scene, or with `game.modules.get('dh-horizon').api.open()`.
 
-**Create map** builds a new scene with a flat-topped hex grid (1 hex ≈ 24 miles):
+**Create map** (pick the continent shape, size, number of sanctuaries and a seed) builds a new scene with a flat-topped hex grid (1 hex ≈ 24 miles):
 
-- a continent stretched from **Marrogate** in the far southwest to the **Cliffs of Horizon** at the northeastern tip, with bays, inland seas and islands;
+- a continent stretched from **Marrogate** in the far southwest to the **Cliffs of Horizon** at the northeastern tip, with bays, inland seas and islands. Choose **Random shape** instead for a continent that can lie in any direction, curved and lobed, with Marrogate at one end and Horizon at the far tip;
 - sanctuaries spread over the land, with random names from the *Settlement Name (d100×2)* table;
 - nine **Soul Echoes** placed as the book suggests: spread fairly evenly from west to east, not in a predictable line;
 - the party token on Marrogate.

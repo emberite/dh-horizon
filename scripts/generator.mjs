@@ -96,15 +96,101 @@ export function makeLand(random, cols, rows) {
     return land;
 }
 
-/** Pick the corner hexes and keep only the land connected to them (plus islands near the coast). */
-function shapeContinent(random, land, cols, rows) {
+/**
+ * A continent of random shape: a curved spine in a random direction with a few lobes along it,
+ * roughened with noise. Returns the land and the two ends of the spine (in hex units), which
+ * become Marrogate and Horizon.
+ */
+export function makeRandomLand(random, cols, rows) {
+    const coarse = valueNoise(random, cols, rows, 6);
+    const fine = valueNoise(random, cols, rows, 3);
+    // hex units: columns are 0.866 apart, rows 1 apart
+    const W = (cols - 1) * 0.866;
+    const H = rows - 1;
+    const S = Math.min(W, H);
+    const angle = random() * Math.PI * 2;
+    const reach = 0.32 + random() * 0.12;
+    const cx = W / 2 + (random() - 0.5) * W * 0.15;
+    const cy = H / 2 + (random() - 0.5) * H * 0.15;
+    const dx = Math.cos(angle) * W * reach;
+    const dy = Math.sin(angle) * H * reach;
+    const a = { x: cx - dx, y: cy - dy };
+    const b = { x: cx + dx, y: cy + dy };
+    const bend = (random() - 0.5) * 0.7 * S;
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const ctrl = { x: cx - ((b.y - a.y) / len) * bend, y: cy + ((b.x - a.x) / len) * bend };
+    const spine = [];
+    for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        const w = 0.09 + random() * 0.02 + 0.06 * Math.sin(Math.PI * t); // thinner at the ends
+        spine.push({
+            x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * ctrl.x + t * t * b.x,
+            y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * ctrl.y + t * t * b.y,
+            w: w * S
+        });
+    }
+    const lobes = Array.from({ length: 2 + random.die(4) }, () => {
+        const p = spine[5 + Math.floor(random() * 31)];
+        const off = (0.1 + random() * 0.15) * S;
+        const t = random() * Math.PI * 2;
+        return { x: p.x + Math.cos(t) * off, y: p.y + Math.sin(t) * off, w: (0.1 + random() * 0.12) * S };
+    });
+    const shapes = [...spine, ...lobes];
+    const heights = [];
+    for (let c = 0; c < cols; c++) {
+        for (let r = 1; r <= rows; r++) {
+            const x = c * 0.866;
+            const y = r - 1;
+            let near = Infinity;
+            for (const p of shapes) near = Math.min(near, Math.hypot(x - p.x, y - p.y) / p.w);
+            const edge = Math.min(c, cols - 1 - c, r - 1, rows - r);
+            const n = coarse(c, r) * 0.65 + fine(c, r) * 0.35;
+            heights.push({ k: key(c, r), h: n * 1.5 - near * 0.4 - (edge < 1 ? 9 : edge < 2 ? 0.3 : 0) });
+        }
+    }
+    // Keep a land share between 35 % and 50 % of the map.
+    heights.sort((p, q) => q.h - p.h);
+    const share = Math.floor(heights.length * (0.35 + random() * 0.15));
+    const land = {};
+    for (const { k, h } of heights.slice(0, share)) if (h > -8) land[k] = true;
+    const toHex = p => ({ c: Math.round(p.x / 0.866), r: Math.round(p.y) + 1 });
+    return { land, from: toHex(a), to: toHex(b) };
+}
+
+/** The land hex nearest to a point. */
+function nearestLand(land, p) {
+    return Object.keys(land).reduce((best, k) => (distance(parse(k), p) < distance(parse(best), p) ? k : best));
+}
+
+/** Land hexes reachable from `from`, with their distance in steps. */
+function landDistances(land, from, cols, rows) {
+    const dist = new Map([[from, 0]]);
+    const queue = [from];
+    for (let i = 0; i < queue.length; i++) {
+        const { c, r } = parse(queue[i]);
+        for (const n of neighbors(c, r, cols, rows)) {
+            const k = key(n.c, n.r);
+            if (land[k] && !dist.has(k)) {
+                dist.set(k, dist.get(queue[i]) + 1);
+                queue.push(k);
+            }
+        }
+    }
+    return dist;
+}
+
+/**
+ * Pick the hexes of Marrogate and Horizon and keep only the land connected to them (plus islands
+ * near the coast). Without `ends`, they are the southwestern and northeastern corners of the land.
+ */
+function shapeContinent(random, land, cols, rows, ends = null) {
     const keys = Object.keys(land);
     const score = (k, sx, sy) => {
         const { c, r } = parse(k);
         return c * sx + (rows - r) * sy;
     };
-    const start = keys.reduce((a, b) => (score(b, -1, -1) > score(a, -1, -1) ? b : a));
-    const horizon = keys.reduce((a, b) => (score(b, 1, 1.2) > score(a, 1, 1.2) ? b : a));
+    const start = ends ? nearestLand(land, ends.from) : keys.reduce((a, b) => (score(b, -1, -1) > score(a, -1, -1) ? b : a));
+    let horizon = ends ? nearestLand(land, ends.to) : keys.reduce((a, b) => (score(b, 1, 1.2) > score(a, 1, 1.2) ? b : a));
     let main = component(land, start, cols, rows);
     if (!main.has(horizon)) {
         // Join the two with a land bridge.
@@ -122,6 +208,11 @@ function shapeContinent(random, land, cols, rows) {
         if (main.has(k)) continue;
         const size = component(land, k, cols, rows).size;
         if (size < 2 || random() < 0.35) delete land[k];
+    }
+    if (ends) {
+        // Horizon stands at the tip: the land farthest from Marrogate over land.
+        let far = 0;
+        for (const [k, d] of landDistances(land, start, cols, rows)) if (d > far) [far, horizon] = [d, k];
     }
     return { start, horizon };
 }
@@ -185,23 +276,33 @@ function placeSanctuaries(random, state, count, gap) {
 }
 
 /**
- * Choose nine sanctuaries for the Soul Echoes, spread fairly evenly from west to east so the party
- * collects Echoes early and ends close to Horizon with the last one.
+ * Choose nine sanctuaries for the Soul Echoes, spread fairly evenly from Marrogate to Horizon (west
+ * to east on the book's map) so the party collects Echoes early and ends close to Horizon with the last one.
  */
 export function placeEchoes(random, state, count = 9) {
     const candidates = Object.keys(state.sanctuaries).filter(k => k !== state.start && k !== state.horizon);
     if (!candidates.length) return [];
-    const xs = candidates.map(k => parse(k).c);
+    const s = parse(state.start);
+    const h = parse(state.horizon);
+    // progress from Marrogate (0) to Horizon (100)
+    const along = k => {
+        const p = parse(k);
+        const a = distance(p, s);
+        return (100 * a) / (a + distance(p, h) || 1);
+    };
+    const byWest = state.shape !== 'random';
+    const pos = k => (byWest ? parse(k).c : along(k));
+    const xs = candidates.map(pos);
     const min = Math.min(...xs);
     const max = Math.max(...xs);
     const chosen = [];
     for (let band = 0; band < count; band++) {
         const lo = min + ((max - min + 1) * band) / count;
         const hi = min + ((max - min + 1) * (band + 1)) / count;
-        let pool = candidates.filter(k => !chosen.includes(k) && parse(k).c >= lo && parse(k).c < hi);
+        let pool = candidates.filter(k => !chosen.includes(k) && pos(k) >= lo && pos(k) < hi);
         if (!pool.length) {
             const mid = (lo + hi) / 2;
-            pool = candidates.filter(k => !chosen.includes(k)).sort((a, b) => Math.abs(parse(a).c - mid) - Math.abs(parse(b).c - mid)).slice(0, 2);
+            pool = candidates.filter(k => !chosen.includes(k)).sort((a, b) => Math.abs(pos(a) - mid) - Math.abs(pos(b) - mid)).slice(0, 2);
         }
         if (!pool.length) break;
         // Avoid predictable lines: prefer a sanctuary away from the previous Echo's row.
@@ -237,15 +338,18 @@ export function emptyMap() {
 
 /**
  * Build a new continent: land, Marrogate in the far southwest, the Cliffs of Horizon at the
- * northeastern tip, sanctuaries and the nine Soul Echoes. Regions are rolled later, as the party
+ * northeastern tip (or, with shape "random", a continent of any shape with Marrogate at one end and
+ * Horizon at the far tip), sanctuaries and the nine Soul Echoes. Regions are rolled later, as the party
  * comes near them (or all at once with prepareAll).
  */
-export function createMap({ cols = 36, rows = 24, sanctuaries = 40, gap = 3, seed = newSeed(), names = {} } = {}) {
+export function createMap({ cols = 36, rows = 24, sanctuaries = 40, gap = 3, seed = newSeed(), shape = 'classic', names = {} } = {}) {
     const random = rng(seed);
     const state = emptyMap();
-    Object.assign(state, { cols, rows, seed });
-    state.land = makeLand(random, cols, rows);
-    const { start, horizon } = shapeContinent(random, state.land, cols, rows);
+    Object.assign(state, { cols, rows, seed, shape });
+    let ends = null;
+    if (shape === 'random') ({ land: state.land, ...ends } = makeRandomLand(random, cols, rows));
+    else state.land = makeLand(random, cols, rows);
+    const { start, horizon } = shapeContinent(random, state.land, cols, rows, ends);
     state.start = start;
     state.horizon = horizon;
     state.party = start;
