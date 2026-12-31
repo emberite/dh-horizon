@@ -2,7 +2,7 @@
   "id": "dh-horizon",
   "title": "Horizon: Journey to Horizon Hex Crawl",
   "description": "Table tools for the Journey to Horizon campaign frame of Daggerheart: Hope & Fear. Builds a hex map of New Valloren on the fly from the campaign's dice tables, runs the journey hex by hex (travel days, encounter dice, ocean weather, rests, Endurance Countdowns), tracks the Soul Echoes and the Doom Track, adds the Locate Soul Echoes downtime move, and brings the Shadowblighted and Terranamancer features, the Vessel of Light and the campaign's roll tables as compendiums.",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.370"
@@ -16,7 +16,7 @@
   ],
   "url": "https://github.com/emberite/dh-horizon",
   "manifest": "https://github.com/emberite/dh-horizon/releases/latest/download/module.json",
-  "download": "https://github.com/emberite/dh-horizon/releases/download/v0.1.0/module.zip",
+  "download": "https://github.com/emberite/dh-horizon/releases/download/v0.3.0/module.zip",
   "bugs": "https://github.com/emberite/dh-horizon/issues",
   "readme": "README.md",
   "license": "LICENSE",
