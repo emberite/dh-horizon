@@ -49,9 +49,9 @@
     ],
     "conflicts": [
       {
-        "id": "dh-hotpot",
+        "id": "dh-potluck",
         "type": "module",
-        "reason": "Hotpot is for the Beast Feast campaign frame. Run one campaign frame module at a time."
+        "reason": "Potluck is for the Beast Feast campaign frame. Run one campaign frame module at a time."
       },
       {
         "id": "dh-5banners",

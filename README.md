@@ -11,7 +11,7 @@ A Foundry VTT module for running the **Journey to Horizon** campaign frame of [D
 - [**Daggerheart: Hope & Fear**](https://www.foundryvtt.store/products/daggerheart-hope-and-fear) module (`daggerheart-hope-and-fear`): the Journey to Horizon rules this module links to and the art of its app. Horizon doesn't include that content itself.
 - Optional: [**Dice So Nice**](https://foundryvtt.com/packages/dice-so-nice) for 3D Encounter Dice, ocean weather and Endurance rolls
 
-Horizon can't be active together with Hotpot (`dh-hotpot`), Five Banners (`dh-5banners`) or Weredragon (`dh-weredragon`). Run one campaign frame module at a time.
+Horizon can't be active together with Potluck (`dh-potluck`), Five Banners (`dh-5banners`) or Weredragon (`dh-weredragon`). Run one campaign frame module at a time.
 
 ## Installation
 
